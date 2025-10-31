@@ -11,6 +11,7 @@ type ActionButtonsProps = {
   onToggleWormhole: () => void;
   onTransit: () => void;
   canTransit: boolean;
+  destinationName: string;
 };
 
 const ActionButton = ({ isLoading, loadingText, children, ...props }: any) => (
@@ -30,6 +31,7 @@ const ActionButtons = ({
   onToggleWormhole,
   onTransit,
   canTransit,
+  destinationName,
 }: ActionButtonsProps) => {
   return (
     <div className="mt-8 flex gap-4 flex-wrap justify-center">
@@ -82,7 +84,7 @@ const ActionButtons = ({
             : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-orange-500/50 animate-pulse'
         }`}
       >
-        🚀 TRANSIT TO MARS
+        🚀 TRANSIT TO {destinationName.toUpperCase()}
       </Button>
     </div>
   );

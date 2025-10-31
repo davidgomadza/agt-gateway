@@ -5,6 +5,7 @@ import { getCaptchaChallenge, solveCaptchaChallenge } from '@/ai/flows/captcha-c
 import { runGateActivationDiagnostics } from '@/ai/flows/gate-activation-diagnostics';
 import { checkGimbalRotationSafety } from '@/ai/flows/gimbal-rotation-safety';
 import { compensateWormholeInterference } from '@/ai/flows/wormhole-interference-compensation';
+import { validateDestinationCode } from '@/ai/flows/validate-destination-code';
 
 export async function fetchCaptcha() {
   // We only need question and challengeId on the client
@@ -12,10 +13,15 @@ export async function fetchCaptcha() {
   return challenge;
 }
 
-export async function activateGate(gateId: string, activationCode: string, captchaSolution: string, challengeId: string) {
+export async function activateGate(gateId: string, activationCode: string, captchaSolution: string, challengeId: string, destinationCode: string) {
   const captchaResult = await solveCaptchaChallenge({ userInput: captchaSolution, challengeId });
   if (!captchaResult.success) {
     throw new Error('CAPTCHA verification failed. Please try again.');
+  }
+
+  const destinationResult = await validateDestinationCode({ destinationCode });
+  if (!destinationResult.isValid) {
+    throw new Error(`Invalid destination code: ${destinationResult.reason}`);
   }
 
   const diagnosticsResult = await runGateActivationDiagnostics({
@@ -28,7 +34,7 @@ export async function activateGate(gateId: string, activationCode: string, captc
     throw new Error(`Gate activation failed: ${diagnosticsResult.securityAnalysis}`);
   }
 
-  return diagnosticsResult;
+  return { ...diagnosticsResult, destination: destinationResult };
 }
 
 export async function rotateGimbal(rotationDegrees: number) {

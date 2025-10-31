@@ -13,7 +13,7 @@ import InteractiveGate from './interactive-gate';
 import { Minus, Plus } from 'lucide-react';
 import TransitVisualization from './transit-visualization';
 
-type View = 'gate' | 'mars' | 'wormhole';
+type View = 'gate' | 'mars' | 'wormhole' | 'construct';
 
 const MainUI = () => {
   const { toast } = useToast();
@@ -24,11 +24,13 @@ const MainUI = () => {
   const [transitInProgress, setTransitInProgress] = useState(false);
   const [showSafetyWarning, setShowSafetyWarning] = useState(false);
   
-  // State for the new interactive gate
   const [gateStatusText, setGateStatusText] = useState('STANDBY');
   const [gateStatusClass, setGateStatusClass] = useState('');
   const [canTransit, setCanTransit] = useState(false);
   const [travelerStanding, setTravelerStanding] = useState(false);
+  const [destinationCode, setDestinationCode] = useState('000888888888888888886789028678902867890286789028678888888777666555444333222111000867810236782345678901');
+  const [destinationName, setDestinationName] = useState('Mars');
+
 
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
@@ -48,16 +50,18 @@ const MainUI = () => {
     setGateStatusText("Activating...");
     setGateStatusClass("ok");
     try {
-      await activateGate(
+      const result = await activateGate(
         '00083678902848678908888',
         '000888888888888888867890',
         captchaSolution,
-        challengeId
+        challengeId,
+        destinationCode
       );
       setGateActivated(true);
+      setDestinationName(result.destination.destinationName);
       toast({
         title: "Gate Activation Successful",
-        description: "System online. Present key to proceed.",
+        description: `System online. Destination: ${result.destination.destinationName}. Present key to proceed.`,
       });
       setGateStatusText("AUTHORIZED");
       setGateStatusClass("ok");
@@ -83,6 +87,7 @@ const MainUI = () => {
     setTravelerStanding(false);
     setGateStatusText("STANDBY");
     setGateStatusClass("");
+    setDestinationName("Mars");
     toast({ title: "Gate Deactivated", description: "System returned to standby." });
   };
 
@@ -153,9 +158,9 @@ const MainUI = () => {
 
   const handleTransit = () => {
     setTransitInProgress(true);
-    toast({ title: "Transit Initiated", description: "Transporting to Mars... Flight time: 8.9 seconds." });
+    toast({ title: "Transit Initiated", description: `Transporting to ${destinationName}... Flight time: 8.9 seconds.` });
     setTimeout(() => {
-      setActiveView('mars');
+      setActiveView(destinationName.toLowerCase() as View);
       setTransitInProgress(false);
       // Reset for return trip
       handleDeactivation();
@@ -195,6 +200,9 @@ const MainUI = () => {
         gateActivated={gateActivated} 
         statusText={gateStatusText}
         statusClass={gateStatusClass}
+        destinationCode={destinationCode}
+        setDestinationCode={setDestinationCode}
+        destinationName={destinationName}
       />
       <SafetyWarning show={showSafetyWarning} />
       <CaptchaModal 
@@ -216,15 +224,15 @@ const MainUI = () => {
           🌍 EARTH GATE
         </button>
         <button
-          onClick={() => setActiveView('mars')}
+          onClick={() => setActiveView(destinationName.toLowerCase() as View)}
            disabled={activeView === 'wormhole'}
           className={`px-6 py-3 rounded-lg font-bold transition-all font-headline ${
-            activeView === 'mars'
+            activeView === destinationName.toLowerCase()
               ? 'bg-red-600 text-white shadow-lg shadow-red-500/50'
               : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
           } ${activeView === 'wormhole' ? 'cursor-not-allowed opacity-50' : ''}`}
         >
-          🔴 MARS PLAZA VILLA
+          {destinationName === 'Mars' ? '🔴 MARS PLAZA VILLA' : `🪐 ${destinationName.toUpperCase()}`}
         </button>
       </div>
 
@@ -252,6 +260,7 @@ const MainUI = () => {
             onToggleWormhole={handleWormholeToggle}
             onTransit={handleTransit}
             canTransit={canTransit}
+            destinationName={destinationName}
           />
         </div>
       )}
@@ -275,7 +284,7 @@ const MainUI = () => {
                   : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-orange-500/50 animate-pulse'
               }`}
             >
-              🚀 TRANSIT TO MARS
+              🚀 TRANSIT TO {destinationName.toUpperCase()}
             </Button>
           </div>
         </div>
@@ -283,6 +292,13 @@ const MainUI = () => {
       
       {activeView === 'mars' && (
         <MarsPlazaVisualization />
+      )}
+      
+      {activeView === 'construct' && (
+        <div className='text-center'>
+          <h1 className='text-4xl font-bold text-yellow-400'>Welcome to the Construct</h1>
+          <p className='text-xl mt-4 text-gray-300'>This is a virtual reality space. Anything is possible here.</p>
+        </div>
       )}
     </>
   );
