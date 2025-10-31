@@ -1,5 +1,7 @@
 'use client';
 
+import { useState, useEffect } from "react";
+
 type GateVisualizationProps = {
   gateActivated: boolean;
   gateRotation: number;
@@ -7,6 +9,12 @@ type GateVisualizationProps = {
   setMarsPlateActive: (active: boolean) => void;
   setShowSafetyWarning: (show: boolean) => void;
   diamondRotation: number;
+};
+
+type Diamond = {
+  x: number;
+  y: number;
+  rotation: number;
 };
 
 const GateVisualization = ({
@@ -17,6 +25,23 @@ const GateVisualization = ({
   setShowSafetyWarning,
   diamondRotation,
 }: GateVisualizationProps) => {
+  const [diamonds, setDiamonds] = useState<Diamond[]>([]);
+  const [isClient, setIsClient] = useState(false);
+
+  useEffect(() => {
+    setIsClient(true);
+    const newDiamonds = Array.from({ length: 84 }).map((_, i) => {
+      const angle = (i / 84) * Math.PI * 2 - Math.PI / 2;
+      return {
+        x: 400 + Math.cos(angle) * 280,
+        y: 400 + Math.sin(angle) * 280,
+        rotation: (i / 84) * 360,
+      };
+    });
+    setDiamonds(newDiamonds);
+  }, []);
+
+
   return (
     <svg 
       viewBox="0 0 800 800" 
@@ -125,13 +150,10 @@ const GateVisualization = ({
       </g>
 
       <g>
-        {Array.from({ length: 84 }).map((_, i) => {
-          const angle = (i / 84) * Math.PI * 2 - Math.PI / 2;
-          const x = 400 + Math.cos(angle) * 280;
-          const y = 400 + Math.sin(angle) * 280;
-          const rotation = (i / 84) * 360 + diamondRotation;
+        {isClient && diamonds.map((diamond, i) => {
+          const rotation = diamond.rotation + diamondRotation;
           return (
-            <g key={i} transform={`translate(${x}, ${y}) rotate(${rotation})`}>
+            <g key={i} transform={`translate(${diamond.x}, ${diamond.y}) rotate(${rotation})`}>
               <use 
                 href="#diamond" 
                 fill={gateActivated ? "hsl(var(--primary))" : "#4a90e2"}
@@ -241,3 +263,5 @@ const GateVisualization = ({
 };
 
 export default GateVisualization;
+
+    
