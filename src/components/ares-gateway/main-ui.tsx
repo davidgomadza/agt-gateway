@@ -3,13 +3,13 @@ import { useState, useEffect } from 'react';
 import { useToast } from "@/hooks/use-toast";
 import ControlPanel from './control-panel';
 import SafetyWarning from './safety-warning';
-import GateVisualization from './gate-visualization';
 import MarsPlazaVisualization from './mars-plaza-visualization';
 import ActionButtons from './action-buttons';
 import CaptchaModal from './captcha-modal';
 import { rotateGimbal, generateWormhole, activateGate } from '@/app/actions';
 import WormholeVisualization from './wormhole-visualization';
 import { Button } from '../ui/button';
+import InteractiveGate from './interactive-gate';
 
 type View = 'gate' | 'mars' | 'wormhole';
 
@@ -18,29 +18,33 @@ const MainUI = () => {
   const [activeView, setActiveView] = useState<View>('gate');
   const [gateActivated, setGateActivated] = useState(false);
   const [gateRotation, setGateRotation] = useState(0);
-  const [marsPlateActive, setMarsPlateActive] = useState(false);
   const [portalActive, setPortalActive] = useState(false);
   const [transitInProgress, setTransitInProgress] = useState(false);
-  const [agtSpoken, setAgtSpoken] = useState(false);
   const [showSafetyWarning, setShowSafetyWarning] = useState(false);
-  const [diamondRotation, setDiamondRotation] = useState(0);
+  
+  // State for the new interactive gate
+  const [gateStatusText, setGateStatusText] = useState('STANDBY');
+  const [gateStatusClass, setGateStatusClass] = useState('');
+  const [canTransit, setCanTransit] = useState(false);
 
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
-
+  
   useEffect(() => {
-    if (gateActivated) {
-      const interval = setInterval(() => {
-        setDiamondRotation(prev => (prev + 2) % 360);
-      }, 50);
-      return () => clearInterval(interval);
+    if (gateActivated && portalActive) {
+      setCanTransit(true);
+    } else {
+      setCanTransit(false);
     }
-  }, [gateActivated]);
+  }, [gateActivated, portalActive]);
+
 
   const handleGateActivation = async (captchaSolution: string, challengeId: string) => {
     setIsLoading("Activating Gate...");
+    setGateStatusText("Activating...");
+    setGateStatusClass("ok");
     try {
-      const result = await activateGate(
+      await activateGate(
         '00083678902848678908888',
         '000888888888888888867890',
         captchaSolution,
@@ -49,8 +53,10 @@ const MainUI = () => {
       setGateActivated(true);
       toast({
         title: "Gate Activation Successful",
-        description: "Diagnostics complete. Gate is now online.",
+        description: "System online. Present key to proceed.",
       });
+      setGateStatusText("AUTHORIZED");
+      setGateStatusClass("ok");
     } catch (error: any) {
       toast({
         variant: "destructive",
@@ -58,6 +64,8 @@ const MainUI = () => {
         description: error.message,
       });
       setGateActivated(false);
+      setGateStatusText("Activation Failed");
+      setGateStatusClass("danger");
     } finally {
       setIsLoading(null);
       setIsCaptchaOpen(false);
@@ -67,7 +75,9 @@ const MainUI = () => {
   const handleDeactivation = () => {
     setGateActivated(false);
     setPortalActive(false);
-    setAgtSpoken(false);
+    setCanTransit(false);
+    setGateStatusText("STANDBY");
+    setGateStatusClass("");
     toast({ title: "Gate Deactivated", description: "System returned to standby." });
   };
 
@@ -122,6 +132,7 @@ const MainUI = () => {
         title: "Wormhole Failed",
         description: error.message,
       });
+      setPortalActive(false);
     } finally {
       setIsLoading(null);
     }
@@ -134,15 +145,17 @@ const MainUI = () => {
       setActiveView('mars');
       setTransitInProgress(false);
       // Reset for return trip
-      setGateActivated(false);
-      setPortalActive(false);
-      setAgtSpoken(false);
+      handleDeactivation();
     }, 2000);
   };
 
   return (
     <>
-      <ControlPanel gateActivated={gateActivated} />
+      <ControlPanel 
+        gateActivated={gateActivated} 
+        statusText={gateStatusText}
+        statusClass={gateStatusClass}
+      />
       <SafetyWarning show={showSafetyWarning} />
       <CaptchaModal 
         isOpen={isCaptchaOpen}
@@ -177,30 +190,26 @@ const MainUI = () => {
 
       {activeView === 'gate' && (
         <div className="w-full max-w-6xl flex flex-col items-center">
-          <GateVisualization
-            gateActivated={gateActivated}
-            gateRotation={gateRotation}
-            marsPlateActive={marsPlateActive}
-            setMarsPlateActive={setMarsPlateActive}
-            setShowSafetyWarning={setShowSafetyWarning}
-            diamondRotation={diamondRotation}
+          <InteractiveGate
+            isGateActivated={gateActivated}
+            orientation={gateRotation}
+            setOrientation={setGateRotation}
+            setStatus={setGateStatusText}
+            setStatusClass={setGateStatusClass}
+            setCanTransit={setCanTransit}
+            onToggleWormhole={handleWormholeToggle}
           />
           
           <ActionButtons
             gateActivated={gateActivated}
             portalActive={portalActive}
-            marsPlateActive={marsPlateActive}
-            agtSpoken={agtSpoken}
             isLoading={isLoading}
             onActivate={() => setIsCaptchaOpen(true)}
             onDeactivate={handleDeactivation}
             onRotate={handleGimbalRotation}
             onToggleWormhole={handleWormholeToggle}
-            onSpeakAgt={() => {
-              setAgtSpoken(true);
-              toast({title: "AGT Confirmed", description: "Voice print matched. Ready for transit."})
-            }}
             onTransit={handleTransit}
+            canTransit={canTransit}
           />
         </div>
       )}
@@ -217,9 +226,9 @@ const MainUI = () => {
             </Button>
             <Button
               onClick={handleTransit}
-              disabled={!agtSpoken || !!isLoading}
+              disabled={!canTransit || !!isLoading}
               className={`px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto ${
-                !agtSpoken
+                !canTransit
                   ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
                   : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-orange-500/50 animate-pulse'
               }`}

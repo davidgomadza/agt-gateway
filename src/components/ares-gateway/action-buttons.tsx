@@ -4,15 +4,13 @@ import { Loader2 } from "lucide-react";
 type ActionButtonsProps = {
   gateActivated: boolean;
   portalActive: boolean;
-  marsPlateActive: boolean;
-  agtSpoken: boolean;
   isLoading: string | null;
   onActivate: () => void;
   onDeactivate: () => void;
   onRotate: () => void;
   onToggleWormhole: () => void;
-  onSpeakAgt: () => void;
   onTransit: () => void;
+  canTransit: boolean;
 };
 
 const ActionButton = ({ isLoading, loadingText, children, ...props }: any) => (
@@ -25,15 +23,13 @@ const ActionButton = ({ isLoading, loadingText, children, ...props }: any) => (
 const ActionButtons = ({
   gateActivated,
   portalActive,
-  marsPlateActive,
-  agtSpoken,
   isLoading,
   onActivate,
   onDeactivate,
   onRotate,
   onToggleWormhole,
-  onSpeakAgt,
   onTransit,
+  canTransit,
 }: ActionButtonsProps) => {
   return (
     <div className="mt-8 flex gap-4 flex-wrap justify-center">
@@ -63,11 +59,11 @@ const ActionButtons = ({
 
       <ActionButton
         onClick={onToggleWormhole}
-        disabled={!gateActivated || !!isLoading}
+        disabled={!gateActivated || !!isLoading || !canTransit}
         isLoading={isLoading === "Generating Wormhole..."}
         loadingText="Generating..."
         className={`px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto ${
-          !gateActivated
+          !gateActivated || !canTransit
             ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
             : portalActive
             ? 'bg-yellow-600 hover:bg-yellow-700 text-white shadow-yellow-500/50'
@@ -78,24 +74,10 @@ const ActionButtons = ({
       </ActionButton>
 
       <Button
-        onClick={onSpeakAgt}
-        disabled={!gateActivated || !marsPlateActive || agtSpoken || !!isLoading}
-        className={`px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto ${
-          !gateActivated || !marsPlateActive
-            ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
-            : agtSpoken
-            ? 'bg-green-600 text-white shadow-green-500/50'
-            : 'bg-blue-600 hover:bg-blue-700 text-white shadow-blue-500/50'
-        }`}
-      >
-        {agtSpoken ? '✓ AGT ACTIVATED' : '🗣️ SPEAK "AGT"'}
-      </Button>
-
-      <Button
         onClick={onTransit}
-        disabled={!gateActivated || !portalActive || !agtSpoken || !!isLoading}
+        disabled={!gateActivated || !portalActive || !!isLoading || !canTransit}
         className={`px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto ${
-          !gateActivated || !portalActive || !agtSpoken
+          !gateActivated || !portalActive || !canTransit
             ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
             : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-orange-500/50 animate-pulse'
         }`}

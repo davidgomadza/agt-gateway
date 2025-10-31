@@ -2,9 +2,22 @@ import { Shield } from 'lucide-react';
 
 type ControlPanelProps = {
   gateActivated: boolean;
+  statusText: string;
+  statusClass: string;
 };
 
-const ControlPanel = ({ gateActivated }: ControlPanelProps) => {
+const ControlPanel = ({ gateActivated, statusText, statusClass }: ControlPanelProps) => {
+  const getStatusClassName = () => {
+    switch (statusClass) {
+      case 'ok':
+        return 'text-green-400';
+      case 'danger':
+        return 'text-red-500 font-bold';
+      default:
+        return 'text-gray-400';
+    }
+  };
+
   return (
     <div className="absolute top-4 left-4 bg-black bg-opacity-90 p-4 rounded-lg border-2 border-cyan-400 text-cyan-300 text-xs max-w-md z-50 shadow-2xl">
       <div className="font-headline mb-3">
@@ -18,20 +31,12 @@ const ControlPanel = ({ gateActivated }: ControlPanelProps) => {
       <div className="space-y-1.5 text-[10px] font-code">
         <div className="flex justify-between">
           <span>Gate ID:</span>
-          <span className="text-green-400">00083678902848678908888...</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Arrival Code:</span>
-          <span className="text-blue-400">000888888888888888867890...</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Plaza Location:</span>
-          <span className="text-purple-400">00008882867890386789...</span>
+          <span className="text-green-400 truncate">000836789028486...</span>
         </div>
         <div className="flex justify-between">
           <span>Status:</span>
-          <span className={gateActivated ? "text-green-400 animate-pulse" : "text-gray-400"}>
-            {gateActivated ? "ACTIVE & READY" : "STANDBY"}
+          <span className={`${getStatusClassName()} animate-pulse`}>
+            {statusText}
           </span>
         </div>
         <div className="flex justify-between border-t border-gray-700 pt-2">
@@ -42,22 +47,11 @@ const ControlPanel = ({ gateActivated }: ControlPanelProps) => {
           <span>Human Longago:</span>
           <span className="text-red-500 font-bold">8.00 sec ⚠ FATAL</span>
         </div>
-        <div className="flex justify-between border-t border-gray-700 pt-2">
-          <span>Flight Time:</span>
-          <span className="text-cyan-400">8.9 seconds</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Return (AJAX):</span>
-          <span className="text-cyan-400">8.00000000002 minutes</span>
-        </div>
-        <div className="flex justify-between border-t border-gray-700 pt-2">
-          <span>Max Stay (AJX):</span>
-          <span className="text-green-400">26,386 days</span>
-        </div>
-        <div className="flex justify-between">
-          <span>Auto-Return:</span>
-          <span className="text-yellow-400">T-1 day before limit</span>
-        </div>
+      </div>
+      <div className="mt-3 p-2 bg-black bg-opacity-40 rounded text-xs font-code text-gray-400">
+        <p className="font-bold text-gray-300">Accepted Keys (demo):</p>
+        <p className='truncate'>davidgomadza</p>
+        <p className='truncate'>ajuttttt...juer.start</p>
       </div>
     </div>
   );
