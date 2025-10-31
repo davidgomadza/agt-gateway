@@ -16,6 +16,12 @@ type InteractiveGateProps = {
 const ownerKey = 'davidgomadza';
 const longKey = 'ajuttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttjuer.start';
 
+type Diamond = {
+  x: number;
+  y: number;
+  rotation: number;
+};
+
 const InteractiveGate = ({
   isGateActivated,
   orientation,
@@ -31,10 +37,23 @@ const InteractiveGate = ({
   const [isMagOn, setIsMagOn] = useState(false);
   const [isPortalOpen, setIsPortalOpen] = useState(false);
   const [spinDiamonds, setSpinDiamonds] = useState(false);
+  const [diamonds, setDiamonds] = useState<Diamond[]>([]);
   
   const svgRef = useRef<SVGSVGElement>(null);
   const outerGimbalRef = useRef<SVGGElement>(null);
   const keyInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    // Generate diamonds on the client-side to avoid hydration mismatch
+    const generatedDiamonds = Array.from({ length: 84 }).map((_, i) => {
+      const a = (i / 84) * Math.PI * 2 - Math.PI / 2; // start at top (north)
+      const x = Math.cos(a) * (280 - 40);
+      const y = Math.sin(a) * (280 - 40);
+      const rotation = (a * 180 / Math.PI) + 90;
+      return { x, y, rotation };
+    });
+    setDiamonds(generatedDiamonds);
+  }, []);
 
   useEffect(() => {
     if (!isGateActivated) {
@@ -111,14 +130,6 @@ const InteractiveGate = ({
       onToggleWormhole(); // This will trigger the view change
     }, 900);
   };
-  
-  const diamonds = Array.from({ length: 84 }).map((_, i) => {
-      const a = (i / 84) * Math.PI * 2 - Math.PI / 2; // start at top (north)
-      const x = Math.cos(a) * (280 - 40);
-      const y = Math.sin(a) * (280 - 40);
-      const rotation = (a * 180 / Math.PI) + 90;
-      return { x, y, rotation };
-  });
 
   return (
     <div className="w-full max-w-4xl">
