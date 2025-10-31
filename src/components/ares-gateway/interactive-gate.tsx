@@ -11,6 +11,8 @@ type InteractiveGateProps = {
   setStatusClass: (className: string) => void;
   setCanTransit: (can: boolean) => void;
   onToggleWormhole: () => void;
+  isTravelerStanding: boolean;
+  setTravelerStanding: (standing: boolean) => void;
 };
 
 const ownerKey = 'davidgomadza';
@@ -29,10 +31,11 @@ const InteractiveGate = ({
   setStatus,
   setStatusClass,
   setCanTransit,
-  onToggleWormhole
+  onToggleWormhole,
+  isTravelerStanding,
+  setTravelerStanding
 }: InteractiveGateProps) => {
   const [presentedKey, setPresentedKey] = useState<string | null>(null);
-  const [travelerStanding, setTravelerStanding] = useState(false);
   const [travelerSaidAGT, setTravelerSaidAGT] = useState(false);
   const [isMagOn, setIsMagOn] = useState(false);
   const [isPortalOpen, setIsPortalOpen] = useState(false);
@@ -68,7 +71,7 @@ const InteractiveGate = ({
       setStatus('STANDBY');
       setStatusClass('');
     }
-  }, [isGateActivated, setCanTransit, setStatus, setStatusClass]);
+  }, [isGateActivated, setCanTransit, setStatus, setStatusClass, setTravelerStanding]);
 
   const handlePresentKey = () => {
     if (!isGateActivated) {
@@ -106,7 +109,7 @@ const InteractiveGate = ({
       setStatusClass('danger');
       return;
     }
-    if (!travelerStanding) {
+    if (!isTravelerStanding) {
       setStatus('Portal refused: no traveller on Mars Plate', 'danger');
       setStatusClass('danger');
       return;
@@ -190,7 +193,7 @@ const InteractiveGate = ({
                 <g id="marsPlate" className="cursor-pointer" role="button" aria-label="Mars Plate - Stand here"
                 onClick={() => {
                     if (!isGateActivated) return;
-                    const newStanding = !travelerStanding;
+                    const newStanding = !isTravelerStanding;
                     setTravelerStanding(newStanding);
                     if (newStanding) {
                         setStatus('Traveller standing on Mars Plate — awaiting "agt"', 'ok');
@@ -200,7 +203,7 @@ const InteractiveGate = ({
                         setStatusClass('');
                     }
                 }}>
-                    <circle r="48" fill={travelerStanding ? '#e6f7ff' : '#eef2f7'} stroke="#bdc7d6" strokeWidth="4" />
+                    <circle r="48" fill={isTravelerStanding ? '#e6f7ff' : '#eef2f7'} stroke="#bdc7d6" strokeWidth="4" />
                     <circle r="36" fill="transparent" stroke="#91a7c1" strokeWidth="2" />
                     <text x="0" y="6" fill="#102230" fontSize="11" textAnchor="middle" fontWeight="700">MARS PLATE</text>
                 </g>
@@ -239,7 +242,7 @@ const InteractiveGate = ({
             </button>
             <button
                 onClick={attemptOpenPortal}
-                disabled={!isGateActivated || !travelerSaidAGT || !travelerStanding}
+                disabled={!isGateActivated || !travelerSaidAGT || !isTravelerStanding}
                 className="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-md disabled:bg-gray-600 disabled:cursor-not-allowed">
                 Attempt Open Portal
             </button>

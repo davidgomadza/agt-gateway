@@ -28,6 +28,7 @@ const MainUI = () => {
   const [gateStatusText, setGateStatusText] = useState('STANDBY');
   const [gateStatusClass, setGateStatusClass] = useState('');
   const [canTransit, setCanTransit] = useState(false);
+  const [travelerStanding, setTravelerStanding] = useState(false);
 
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
@@ -79,12 +80,21 @@ const MainUI = () => {
     setGateActivated(false);
     setPortalActive(false);
     setCanTransit(false);
+    setTravelerStanding(false);
     setGateStatusText("STANDBY");
     setGateStatusClass("");
     toast({ title: "Gate Deactivated", description: "System returned to standby." });
   };
 
   const handleGimbalRotation = async () => {
+    if (travelerStanding) {
+      toast({
+        variant: "destructive",
+        title: "Rotation Locked",
+        description: "Cannot rotate gimbal while a traveler is on the Mars Plate.",
+      });
+      return;
+    }
     setIsLoading("Rotating Gimbal...");
     const newRotation = (gateRotation + 45) % 360;
     try {
@@ -228,6 +238,8 @@ const MainUI = () => {
             setStatusClass={setGateStatusClass}
             setCanTransit={setCanTransit}
             onToggleWormhole={handleWormholeToggle}
+            isTravelerStanding={travelerStanding}
+            setTravelerStanding={setTravelerStanding}
           />
           
           <ActionButtons
