@@ -4,7 +4,6 @@ import { useMemo } from 'react';
 type GateVisualizationProps = {
   gateActivated: boolean;
   gateRotation: number;
-  portalActive: boolean;
   marsPlateActive: boolean;
   setMarsPlateActive: (active: boolean) => void;
   setShowSafetyWarning: (show: boolean) => void;
@@ -14,7 +13,6 @@ type GateVisualizationProps = {
 const GateVisualization = ({
   gateActivated,
   gateRotation,
-  portalActive,
   marsPlateActive,
   setMarsPlateActive,
   setShowSafetyWarning,
@@ -161,20 +159,6 @@ const GateVisualization = ({
       </g>
 
       <g>
-        {portalActive && (
-          <>
-            {[220, 210, 200].map((r, i) => (
-              <circle
-                key={r} cx="400" cy="400" r={r} fill="none"
-                stroke="url(#magneticField)" strokeWidth="4" opacity={0.6 - i * 0.15}
-              >
-                <animate attributeName="r" from={r} to={r + 30} dur="3s" repeatCount="indefinite" />
-                <animate attributeName="opacity" from={0.6 - i * 0.15} to="0" dur="3s" repeatCount="indefinite" />
-              </circle>
-            ))}
-          </>
-        )}
-
         <circle cx="400" cy="400" r="195" fill="none" stroke="hsl(var(--accent))" strokeWidth="10" opacity={gateActivated ? 1 : 0.3} filter="url(#glow)" />
         <circle cx="400" cy="400" r="195" fill="none" stroke="#10b981" strokeWidth="5" opacity={gateActivated ? 0.9 : 0.2} strokeDasharray="20 10">
           {gateActivated && (
@@ -184,26 +168,10 @@ const GateVisualization = ({
 
         <circle 
           cx="400" cy="400" r="185" 
-          fill={portalActive ? "url(#portalEnergy)" : "#000033"}
-          opacity={portalActive ? 1 : 0.7}
+          fill={"#000033"}
+          opacity={0.7}
           style={{ cursor: 'pointer' }}
-          filter={portalActive ? "url(#strongGlow)" : "none"}
         />
-
-        {portalActive && (
-          <>
-            {[160, 130, 100, 70].map((r, i) => (
-              <circle key={r} cx="400" cy="400" r={r} fill="none" stroke={i % 2 === 0 ? "#ff00ff" : "hsl(var(--primary))"} strokeWidth="3" opacity={0.4 - i * 0.08}>
-                <animateTransform
-                  attributeName="transform" type="rotate"
-                  from={i % 2 === 0 ? "0 400 400" : "360 400 400"}
-                  to={i % 2 === 0 ? "360 400 400" : "0 400 400"}
-                  dur={`${8 - i}s`} repeatCount="indefinite"
-                />
-              </circle>
-            ))}
-          </>
-        )}
 
         <circle 
           cx="400" cy="400" r="70" 

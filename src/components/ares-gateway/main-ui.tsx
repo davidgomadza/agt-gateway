@@ -8,8 +8,10 @@ import MarsPlazaVisualization from './mars-plaza-visualization';
 import ActionButtons from './action-buttons';
 import CaptchaModal from './captcha-modal';
 import { rotateGimbal, generateWormhole, activateGate } from '@/app/actions';
+import WormholeVisualization from './wormhole-visualization';
+import { Button } from '../ui/button';
 
-type View = 'gate' | 'mars';
+type View = 'gate' | 'mars' | 'wormhole';
 
 const MainUI = () => {
   const { toast } = useToast();
@@ -101,6 +103,7 @@ const MainUI = () => {
   const handleWormholeToggle = async () => {
     if (portalActive) {
       setPortalActive(false);
+      setActiveView('gate');
       toast({ title: "Wormhole Closed" });
       return;
     }
@@ -108,6 +111,7 @@ const MainUI = () => {
     try {
       const result = await generateWormhole();
       setPortalActive(true);
+      setActiveView('wormhole');
       toast({
         title: "Wormhole Generated",
         description: `Stability: ${result.stabilityScore}%. Frequency: ${result.compensatedFrequency}`,
@@ -149,21 +153,23 @@ const MainUI = () => {
       <div className="flex gap-4 mb-6 z-40">
         <button
           onClick={() => setActiveView('gate')}
+          disabled={activeView === 'wormhole'}
           className={`px-6 py-3 rounded-lg font-bold transition-all font-headline ${
             activeView === 'gate'
               ? 'bg-cyan-600 text-white shadow-lg shadow-cyan-500/50'
               : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-          }`}
+          } ${activeView === 'wormhole' ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           🌍 EARTH GATE
         </button>
         <button
           onClick={() => setActiveView('mars')}
+           disabled={activeView === 'wormhole'}
           className={`px-6 py-3 rounded-lg font-bold transition-all font-headline ${
             activeView === 'mars'
               ? 'bg-red-600 text-white shadow-lg shadow-red-500/50'
               : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
-          }`}
+          } ${activeView === 'wormhole' ? 'cursor-not-allowed opacity-50' : ''}`}
         >
           🔴 MARS PLAZA VILLA
         </button>
@@ -174,22 +180,12 @@ const MainUI = () => {
           <GateVisualization
             gateActivated={gateActivated}
             gateRotation={gateRotation}
-            portalActive={portalActive}
             marsPlateActive={marsPlateActive}
             setMarsPlateActive={setMarsPlateActive}
             setShowSafetyWarning={setShowSafetyWarning}
             diamondRotation={diamondRotation}
           />
           
-          {transitInProgress && (
-            <div className="fixed inset-0 bg-cyan-500 bg-opacity-30 flex items-center justify-center z-50 animate-pulse">
-              <div className="text-white text-4xl font-bold font-headline text-center">
-                ⚡ TRANSPORTING TO MARS ⚡
-                <div className="text-xl mt-4 font-body">Flight Time: 8.9 seconds</div>
-              </div>
-            </div>
-          )}
-
           <ActionButtons
             gateActivated={gateActivated}
             portalActive={portalActive}
@@ -208,9 +204,43 @@ const MainUI = () => {
           />
         </div>
       )}
+
+      {activeView === 'wormhole' && (
+        <div className="w-full max-w-6xl flex flex-col items-center">
+          <WormholeVisualization />
+          <div className="mt-8 flex gap-4 flex-wrap justify-center">
+             <Button
+              onClick={handleWormholeToggle}
+              className="px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto bg-yellow-600 hover:bg-yellow-700 text-white shadow-yellow-500/50"
+            >
+              🌀 CLOSE WORMHOLE
+            </Button>
+            <Button
+              onClick={handleTransit}
+              disabled={!agtSpoken || !!isLoading}
+              className={`px-8 py-4 rounded-lg font-bold transition-all shadow-lg font-headline text-base h-auto ${
+                !agtSpoken
+                  ? 'bg-gray-600 text-gray-400 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-orange-600 to-red-600 hover:from-orange-700 hover:to-red-700 text-white shadow-orange-500/50 animate-pulse'
+              }`}
+            >
+              🚀 TRANSIT TO MARS
+            </Button>
+          </div>
+        </div>
+      )}
       
       {activeView === 'mars' && (
         <MarsPlazaVisualization />
+      )}
+
+      {transitInProgress && (
+        <div className="fixed inset-0 bg-cyan-500 bg-opacity-30 flex items-center justify-center z-50 animate-pulse">
+          <div className="text-white text-4xl font-bold font-headline text-center">
+            ⚡ TRANSPORTING TO MARS ⚡
+            <div className="text-xl mt-4 font-body">Flight Time: 8.9 seconds</div>
+          </div>
+        </div>
       )}
     </>
   );
