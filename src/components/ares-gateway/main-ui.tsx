@@ -11,6 +11,7 @@ import WormholeVisualization from './wormhole-visualization';
 import { Button } from '../ui/button';
 import InteractiveGate from './interactive-gate';
 import { Minus, Plus } from 'lucide-react';
+import TransitVisualization from './transit-visualization';
 
 type View = 'gate' | 'mars' | 'wormhole';
 
@@ -148,8 +149,12 @@ const MainUI = () => {
       setTransitInProgress(false);
       // Reset for return trip
       handleDeactivation();
-    }, 2000);
+    }, 8900); // Match timer in visualization
   };
+
+  if (transitInProgress) {
+    return <TransitVisualization />;
+  }
 
   if (isMinimized) {
     return (
@@ -266,15 +271,6 @@ const MainUI = () => {
       
       {activeView === 'mars' && (
         <MarsPlazaVisualization />
-      )}
-
-      {transitInProgress && (
-        <div className="fixed inset-0 bg-cyan-500 bg-opacity-30 flex items-center justify-center z-50 animate-pulse">
-          <div className="text-white text-4xl font-bold font-headline text-center">
-            ⚡ TRANSPORTING TO MARS ⚡
-            <div className="text-xl mt-4 font-body">Flight time: 8.9 seconds</div>
-          </div>
-        </div>
       )}
     </>
   );
