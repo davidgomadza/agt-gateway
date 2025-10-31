@@ -10,6 +10,7 @@ import { rotateGimbal, generateWormhole, activateGate } from '@/app/actions';
 import WormholeVisualization from './wormhole-visualization';
 import { Button } from '../ui/button';
 import InteractiveGate from './interactive-gate';
+import { Minus, Plus } from 'lucide-react';
 
 type View = 'gate' | 'mars' | 'wormhole';
 
@@ -29,6 +30,7 @@ const MainUI = () => {
 
   const [isLoading, setIsLoading] = useState<string | null>(null);
   const [isCaptchaOpen, setIsCaptchaOpen] = useState(false);
+  const [isMinimized, setIsMinimized] = useState(false);
   
   useEffect(() => {
     if (gateActivated && portalActive) {
@@ -149,8 +151,31 @@ const MainUI = () => {
     }, 2000);
   };
 
+  if (isMinimized) {
+    return (
+      <Button
+        onClick={() => setIsMinimized(false)}
+        variant="outline"
+        className="absolute top-4 right-4 z-50 bg-black/50 border-cyan-400 text-cyan-300 hover:bg-black/70 hover:text-cyan-200"
+      >
+        <Plus className="h-4 w-4 mr-2" />
+        Restore UI
+      </Button>
+    );
+  }
+
   return (
     <>
+      <Button
+        onClick={() => setIsMinimized(true)}
+        variant="ghost"
+        size="icon"
+        className="absolute top-4 right-4 z-50 text-gray-400 hover:bg-white/10 hover:text-white"
+      >
+        <Minus className="h-5 w-5" />
+        <span className="sr-only">Minimize UI</span>
+      </Button>
+
       <ControlPanel 
         gateActivated={gateActivated} 
         statusText={gateStatusText}
@@ -247,7 +272,7 @@ const MainUI = () => {
         <div className="fixed inset-0 bg-cyan-500 bg-opacity-30 flex items-center justify-center z-50 animate-pulse">
           <div className="text-white text-4xl font-bold font-headline text-center">
             ⚡ TRANSPORTING TO MARS ⚡
-            <div className="text-xl mt-4 font-body">Flight Time: 8.9 seconds</div>
+            <div className="text-xl mt-4 font-body">Flight time: 8.9 seconds</div>
           </div>
         </div>
       )}
