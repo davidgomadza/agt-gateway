@@ -1,5 +1,4 @@
 'use client';
-import { useMemo } from 'react';
 
 type GateVisualizationProps = {
   gateActivated: boolean;
@@ -18,18 +17,6 @@ const GateVisualization = ({
   setShowSafetyWarning,
   diamondRotation,
 }: GateVisualizationProps) => {
-
-  const diamonds = useMemo(() => {
-    return Array.from({ length: 84 }, (_, i) => {
-      const angle = (i / 84) * Math.PI * 2 - Math.PI / 2;
-      return {
-        x: 400 + Math.cos(angle) * 280,
-        y: 400 + Math.sin(angle) * 280,
-        rotation: (i / 84) * 360 + diamondRotation
-      };
-    });
-  }, [diamondRotation]);
-
   return (
     <svg 
       viewBox="0 0 800 800" 
@@ -138,24 +125,30 @@ const GateVisualization = ({
       </g>
 
       <g>
-        {diamonds.map((diamond, i) => (
-          <g key={i} transform={`translate(${diamond.x}, ${diamond.y}) rotate(${diamond.rotation})`}>
-            <use 
-              href="#diamond" 
-              fill={gateActivated ? "hsl(var(--primary))" : "#4a90e2"}
-              stroke={gateActivated ? "#ffffff" : "#2563eb"}
-              strokeWidth="1"
-              opacity={gateActivated ? 1 : 0.5}
-              filter={gateActivated ? "url(#strongGlow)" : "url(#glow)"}
-            />
-            {gateActivated && i % 6 === 0 && (
-              <circle cx="0" cy="0" r="2" fill="hsl(var(--primary))" opacity="0.9">
-                <animate attributeName="r" from="2" to="12" dur="1.5s" repeatCount="indefinite" />
-                <animate attributeName="opacity" from="0.9" to="0" dur="1.5s" repeatCount="indefinite" />
-              </circle>
-            )}
-          </g>
-        ))}
+        {Array.from({ length: 84 }).map((_, i) => {
+          const angle = (i / 84) * Math.PI * 2 - Math.PI / 2;
+          const x = 400 + Math.cos(angle) * 280;
+          const y = 400 + Math.sin(angle) * 280;
+          const rotation = (i / 84) * 360 + diamondRotation;
+          return (
+            <g key={i} transform={`translate(${x}, ${y}) rotate(${rotation})`}>
+              <use 
+                href="#diamond" 
+                fill={gateActivated ? "hsl(var(--primary))" : "#4a90e2"}
+                stroke={gateActivated ? "#ffffff" : "#2563eb"}
+                strokeWidth="1"
+                opacity={gateActivated ? 1 : 0.5}
+                filter={gateActivated ? "url(#strongGlow)" : "url(#glow)"}
+              />
+              {gateActivated && i % 6 === 0 && (
+                <circle cx="0" cy="0" r="2" fill="hsl(var(--primary))" opacity="0.9">
+                  <animate attributeName="r" from="2" to="12" dur="1.5s" repeatCount="indefinite" />
+                  <animate attributeName="opacity" from="0.9" to="0" dur="1.5s" repeatCount="indefinite" />
+                </circle>
+              )}
+            </g>
+          )
+        })}
       </g>
 
       <g>
